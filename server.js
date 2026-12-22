@@ -15,6 +15,7 @@ function admin(req,res,next){if(!process.env.ADMIN_PIN)return res.status(503).js
 app.get('/api/admin/stats',admin,async(req,res)=>res.json({bookings:(await list('bookings')).length,orders:(await list('orders')).length,shows:(await list('shows')).length,db:db?'connected':'memory'}));
 app.get('/api/admin/:kind',admin,async(req,res)=>{if(!['bookings','orders','shows'].includes(req.params.kind))return res.status(404).json({error:'Not found'});res.json(await list(req.params.kind))});
 app.post('/api/admin/shows',admin,async(req,res)=>res.json(await add('shows',req.body||{})));
+app.get('/og-thumbnail.jpg',(req,res)=>{res.type('jpg');res.set('Cache-Control','public,max-age=86400');res.send(Buffer.from(require('./ogImage'),'base64'))});
 app.get('/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 init().finally(()=>app.listen(process.env.PORT||3000,()=>console.log('listening')));
