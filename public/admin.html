@@ -1,1 +1,38 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>99 Problemz Admin</title><meta property="og:type" content="website"><meta property="og:url" content="https://the-real-99-problem.onrender.com/"><meta property="og:image" content="https://the-real-99-problem.onrender.com/og-thumbnail.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Real 99 Problemz — Legacy"><meta name="twitter:description" content="Stand-up comedy, merch and booking. Legendary Legacy."><meta name="twitter:image" content="https://the-real-99-problem.onrender.com/og-thumbnail.jpg"><link rel="icon" href="/og-thumbnail.jpg"><style>body{background:#0a0a0a;color:#f5d67b;font-family:Arial;max-width:900px;margin:auto;padding:24px}input,button{padding:12px;margin:6px}pre{white-space:pre-wrap;background:#171717;padding:16px}</style></head><body><h1>👑 Rich McCain Admin Panel</h1><p>Enter the ADMIN_PIN Wesley gives you privately. Never share it.</p><input id=pin type=password placeholder=PIN><button onclick=load()>Open</button><p id=m></p><pre id=out></pre><script>async function load(){let h={'x-admin-pin':pin.value};let r=await fetch('/api/admin/stats',{headers:h});if(!r.ok){m.textContent=(await r.json()).error;return}let s=await r.json();let b=await(await fetch('/api/admin/bookings',{headers:h})).json();let o=await(await fetch('/api/admin/orders',{headers:h})).json();out.textContent=JSON.stringify({stats:s,bookings:b,orders:o},null,2)}</script></body></html>
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>99 Problemz Admin</title><meta property="og:type" content="website"><meta property="og:url" content="https://the-real-99-problem.onrender.com/"><meta property="og:image" content="https://the-real-99-problem.onrender.com/og-thumbnail.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Real 99 Problemz — Legacy"><meta name="twitter:description" content="Stand-up comedy, merch and booking. Legendary Legacy."><meta name="twitter:image" content="https://the-real-99-problem.onrender.com/og-thumbnail.jpg"><link rel="icon" href="/og-thumbnail.jpg"><style>body{background:#0a0a0a;color:#f5d67b;font-family:Arial;max-width:900px;margin:auto;padding:24px}input,button{padding:12px;margin:6px;border-radius:8px}button{background:#f5d67b;color:#111;font-weight:bold;border:0}pre{white-space:pre-wrap;background:#171717;padding:16px;border-radius:12px}.card{background:#171717;padding:16px;border-radius:12px;margin:16px 0}</style></head><body>
+<h1>👑 Rich McCain Admin Panel</h1>
+<p>Enter your PIN once — this device stays logged in for 30 days.</p>
+<div id=loginBox><input id=pin type=password inputmode=numeric placeholder=PIN autocomplete=current-password><button onclick=login()>Open</button></div>
+<button id=logoutBtn onclick=logout() style=display:none>Log out</button>
+<p id=m></p><pre id=out></pre>
+<div class=card><h2>Change PIN</h2><p>Your new PIN is saved securely (hashed) in MongoDB.</p>
+<input id=currentPin type=password inputmode=numeric placeholder="Current PIN" autocomplete=current-password>
+<input id=newPin type=password inputmode=numeric placeholder="New PIN (4-12 numbers)" autocomplete=new-password>
+<input id=confirmPin type=password inputmode=numeric placeholder="Confirm new PIN" autocomplete=new-password>
+<button onclick=changePin()>Change PIN</button><p id=cm></p></div>
+<script>
+const KEY='real99AdminSession';
+function session(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.token&&new Date(s.expiresAt)>new Date())return s}catch(e){}localStorage.removeItem(KEY);return null}
+function save(s){localStorage.setItem(KEY,JSON.stringify(s))}
+function headers(){const s=session();return s?{Authorization:'Bearer '+s.token}:{}}
+async function login(){
+ const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin.value})});
+ const d=await r.json();if(!r.ok){m.textContent=d.error||'Wrong PIN';return}
+ save(d);pin.value='';m.textContent='Logged in — staying logged in on this device.';load();
+}
+async function load(){
+ if(!session()){loginBox.style.display='block';logoutBtn.style.display='none';return}
+ const h=headers();let r=await fetch('/api/admin/stats',{headers:h});
+ if(!r.ok){localStorage.removeItem(KEY);loginBox.style.display='block';logoutBtn.style.display='none';m.textContent='Session expired — enter PIN again.';return}
+ loginBox.style.display='none';logoutBtn.style.display='inline-block';
+ let s=await r.json();let b=await(await fetch('/api/admin/bookings',{headers:h})).json();let o=await(await fetch('/api/admin/orders',{headers:h})).json();
+ out.textContent=JSON.stringify({stats:s,bookings:b,orders:o},null,2);
+}
+async function changePin(){
+ if(newPin.value!==confirmPin.value){cm.textContent='New PIN and confirm PIN do not match';return}
+ const r=await fetch('/api/admin/change-pin',{method:'POST',headers:{'Content-Type':'application/json',...headers()},body:JSON.stringify({currentPin:currentPin.value,newPin:newPin.value,confirmPin:confirmPin.value})});
+ const d=await r.json();if(!r.ok){cm.textContent=d.error||'Could not change PIN';return}
+ save(d);currentPin.value=newPin.value=confirmPin.value='';cm.textContent='PIN changed and saved. You stay logged in.';load();
+}
+function logout(){localStorage.removeItem(KEY);out.textContent='';m.textContent='Logged out.';load()}
+load();
+</script></body></html>
