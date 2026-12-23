@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>99 Problemz Admin</title><meta property="og:type" content="website"><meta property="og:url" content="https://the-real-99-problem.onrender.com/"><meta property="og:image" content="https://the-real-99-problem.onrender.com/og-thumbnail.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Real 99 Problemz — Legacy"><meta name="twitter:description" content="Stand-up comedy, merch and booking. Legendary Legacy."><meta name="twitter:image" content="https://the-real-99-problem.onrender.com/og-thumbnail.jpg"><link rel="icon" href="/og-thumbnail.jpg"><style>body{background:#0a0a0a;color:#f5d67b;font-family:Arial;max-width:900px;margin:auto;padding:24px}input,button{padding:12px;margin:6px;border-radius:8px}button{background:#f5d67b;color:#111;font-weight:bold;border:0}pre{white-space:pre-wrap;background:#171717;padding:16px;border-radius:12px}.card{background:#171717;padding:16px;border-radius:12px;margin:16px 0}</style></head><body>
 <h1>👑 Rich McCain Admin Panel</h1>
-<p>Enter your PIN once — this device stays logged in for 30 days.</p>
+<p>Enter your PIN once — this device stays logged in indefinitely until you log out or change your PIN.</p>
 <div id=loginBox><input id=pin type=password inputmode=numeric placeholder=PIN autocomplete=current-password><button onclick=login()>Open</button></div>
 <button id=logoutBtn onclick=logout() style=display:none>Log out</button>
 <p id=m></p><pre id=out></pre>
@@ -11,7 +11,7 @@
 <button onclick=changePin()>Change PIN</button><p id=cm></p></div>
 <script>
 const KEY='real99AdminSession';
-function session(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.token&&new Date(s.expiresAt)>new Date())return s}catch(e){}localStorage.removeItem(KEY);return null}
+function session(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.token&&(s.indefinite||!s.expiresAt||new Date(s.expiresAt)>new Date()))return s}catch(e){}localStorage.removeItem(KEY);return null}
 function save(s){localStorage.setItem(KEY,JSON.stringify(s))}
 function headers(){const s=session();return s?{Authorization:'Bearer '+s.token}:{}}
 async function login(){
@@ -22,7 +22,7 @@ async function login(){
 async function load(){
  if(!session()){loginBox.style.display='block';logoutBtn.style.display='none';return}
  const h=headers();let r=await fetch('/api/admin/stats',{headers:h});
- if(!r.ok){localStorage.removeItem(KEY);loginBox.style.display='block';logoutBtn.style.display='none';m.textContent='Session expired — enter PIN again.';return}
+ if(!r.ok){localStorage.removeItem(KEY);loginBox.style.display='block';logoutBtn.style.display='none';m.textContent='Please enter PIN again.';return}
  loginBox.style.display='none';logoutBtn.style.display='inline-block';
  let s=await r.json();let b=await(await fetch('/api/admin/bookings',{headers:h})).json();let o=await(await fetch('/api/admin/orders',{headers:h})).json();
  out.textContent=JSON.stringify({stats:s,bookings:b,orders:o},null,2);
