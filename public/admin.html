@@ -4,6 +4,7 @@
 <div id=loginBox><input id=pin type=password inputmode=numeric placeholder=PIN autocomplete=current-password><button onclick=login()>Open</button></div>
 <button id=logoutBtn onclick=logout() style=display:none>Log out</button>
 <p id=m></p><pre id=out></pre>
+<div class=card><h2>📊 Referral Analytics — who's bringing what</h2><div id=analytics><p>Sign in to load.</p></div></div>
 <div class=card><h2>Change PIN</h2><p>Your new PIN is saved securely (hashed) in MongoDB.</p>
 <input id=currentPin type=password inputmode=numeric placeholder="Current PIN" autocomplete=current-password>
 <input id=newPin type=password inputmode=numeric placeholder="New PIN (4-12 numbers)" autocomplete=new-password>
@@ -26,6 +27,15 @@ async function load(){
  loginBox.style.display='none';logoutBtn.style.display='inline-block';
  let s=await r.json();let b=await(await fetch('/api/admin/bookings',{headers:h})).json();let o=await(await fetch('/api/admin/orders',{headers:h})).json();
  out.textContent=JSON.stringify({stats:s,bookings:b,orders:o},null,2);
+ loadAnalytics(h);
+}
+async function loadAnalytics(h){
+ try{
+  const d=await(await fetch('/api/admin/analytics',{headers:h})).json();
+  if(!d.ok)return;
+  const rows=d.byRef.map(x=>'<tr><td>'+x.ref+'</td><td>'+x.visits+'</td><td>'+x.visitors+'</td><td>'+x.clicks+'</td><td>'+x.bookings+'</td><td>'+x.orders+'</td><td>$'+x.revenue+'</td></tr>').join('');
+  document.getElementById('analytics').innerHTML='<p>Tracked link: <b>'+d.trackedLink+'</b> · Storage: '+d.storage+'</p><p>Visits: <b>'+d.totals.visits+'</b> · Unique visitors: <b>'+d.totals.uniqueVisitors+'</b> · Clicks: <b>'+d.totals.clicks+'</b> · Bookings: <b>'+d.totals.bookings+'</b> · Orders: <b>'+d.totals.orders+'</b> · Revenue: <b>$'+d.totals.revenue+'</b></p><table border=1 cellpadding=6 style="border-collapse:collapse"><tr><th>Code</th><th>Visits</th><th>Visitors</th><th>Clicks</th><th>Bookings</th><th>Orders</th><th>Revenue</th></tr>'+rows+'</table>';
+ }catch(e){}
 }
 async function changePin(){
  if(newPin.value!==confirmPin.value){cm.textContent='New PIN and confirm PIN do not match';return}
